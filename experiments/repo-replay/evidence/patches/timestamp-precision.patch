@@ -1,0 +1,35 @@
+diff --git a/boltons/timeutils.py b/boltons/timeutils.py
+index 82f201e..09529b0 100644
+--- a/boltons/timeutils.py
++++ b/boltons/timeutils.py
+@@ -96,7 +96,13 @@ _NONDIGIT_RE = re.compile(r'\D')
+ 
+ def isoparse(iso_str):
+     """Parses the limited subset of `ISO8601-formatted time`_ strings as
+-    returned by :meth:`datetime.datetime.isoformat`.
++    returned by :meth:`datetime.datetime.isoformat`. Fractional seconds
++    are truncated to microsecond precision when they have more than six digits.
++
++    >>> isoparse('1970-01-01T00:00:00.001').microsecond
++    1000
++    >>> isoparse('1970-01-01T00:00:00.123456789').microsecond
++    123456
+ 
+     >>> epoch_dt = datetime.fromtimestamp(0, timezone.utc).replace(tzinfo=None)
+     >>> iso_str = epoch_dt.isoformat()
+@@ -117,8 +123,13 @@ def isoparse(iso_str):
+     .. _dateutil: https://pypi.python.org/pypi/python-dateutil
+ 
+     """
+-    dt_args = [int(p) for p in _NONDIGIT_RE.split(iso_str)]
+-    return datetime(*dt_args)
++    parts = _NONDIGIT_RE.split(iso_str)
++    if len(parts) == 7 and parts[-1]:
++        fraction = parts[-1]
++        separator = iso_str[-len(fraction) - 1]
++        if separator in '.,':
++            parts[-1] = fraction[:6].ljust(6, '0')
++    return datetime(*(int(part) for part in parts))
+ 
+ 
+ _BOUNDS = [(0, timedelta(seconds=1), 'second'),

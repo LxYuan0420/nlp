@@ -1,0 +1,29 @@
+[
+  {
+    "id": "timestamp-precision",
+    "repo": "https://github.com/mahmoud/boltons.git",
+    "base": "eb659013fbe4f355561fbead2116868366ba6e26",
+    "reference": "1f37cce42f8d3146342ccbd45492d3b3d9c52698",
+    "prompt": "An event collector reads timezone-free ISO timestamps with boltons.timeutils.isoparse. Events written with millisecond precision appear much closer together than their recorded timestamps, and nanosecond timestamps can fail to import. Make the parser preserve the instant to Python datetime's microsecond precision. Preserve ordinary date and whole-second inputs.",
+    "test": "check.py",
+    "paths": [
+      "boltons/timeutils.py"
+    ],
+    "agent": "saved patch",
+    "status": "fail",
+    "detail": "2024-02-29T16:20:08.4: expected 2024-02-29T16:20:08.400000, got 2024-02-29T16:20:08.000004",
+    "patch": "diff --git a/boltons/timeutils.py b/boltons/timeutils.py\nindex 82f201e..404e5af 100644\n--- a/boltons/timeutils.py\n+++ b/boltons/timeutils.py\n@@ -117,7 +117,10 @@ def isoparse(iso_str):\n     .. _dateutil: https://pypi.python.org/pypi/python-dateutil\n \n     \"\"\"\n-    dt_args = [int(p) for p in _NONDIGIT_RE.split(iso_str)]\n+    parts = _NONDIGIT_RE.split(iso_str)\n+    dt_args = [int(p) for p in parts]\n+    if len(parts) == 7 and len(parts[6]) == 3:\n+        dt_args[6] *= 1000\n     return datetime(*dt_args)\n \n \n",
+    "seconds": null,
+    "controls": {
+      "base": "fail",
+      "reference": "pass"
+    },
+    "check_sha256": "a64f3e8212b9b4333e156981072be248395d79032108edc9f58cef9b365783e3",
+    "judge_image": "python@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "host_python": "3.14.7",
+    "control_details": {
+      "base": "2024-02-29T16:20:08.4: expected 2024-02-29T16:20:08.400000, got 2024-02-29T16:20:08.000004",
+      "reference": "Event timestamps preserve microsecond precision across all input precisions."
+    }
+  }
+]

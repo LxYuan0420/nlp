@@ -1,0 +1,3 @@
+# Recorded diffs contain significant single-space context lines.
+*.patch -whitespace
+evidence/*.html -whitespace

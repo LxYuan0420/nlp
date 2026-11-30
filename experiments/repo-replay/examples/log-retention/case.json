@@ -1,0 +1,9 @@
+{
+  "id": "log-retention",
+  "repo": "https://github.com/mahmoud/boltons.git",
+  "base": "fe1ce8bcc4df6f76cba8fbcd1559fa774c34b334",
+  "reference": "1c2db4664d24cea0f3f466772c730a5f78919b36",
+  "prompt": "An application calls boltons.fileutils.rotate_file after each upload. With keep=1 the latest backup disappears. With larger limits the archive does not keep the full requested number of generations. Correct retention for both filenames with extensions and filenames without extensions. Preserve the existing calling convention and backup naming.",
+  "test": "check.py",
+  "paths": ["boltons/fileutils.py"]
+}

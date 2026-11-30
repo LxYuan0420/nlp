@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo Replay | Experiment results</title><style>
+:root {
+  color-scheme: light;
+  --ink: #182729; --muted: #465b5d; --paper: #f4f4ec; --surface: #fffffa;
+  --line: #c5cebf; --ok: #145e45; --bad: #943816; --warn: #815518;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: var(--paper); color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1080px, calc(100% - 40px)); margin: auto; padding: 2rem 0 4rem; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 2px solid var(--ink); margin-bottom: 2.5rem; padding-bottom: .8rem; }
+header strong { font-size: 1.1rem; letter-spacing: -.04em; }
+h1, h2, p { margin: 0; }
+h1 { font: 500 clamp(2.6rem, 5vw, 4.5rem)/1.03 Georgia, serif; letter-spacing: -.065em;
+     max-width: 17ch; margin: .6rem 0 1rem; }
+h2 { font: 500 clamp(1.4rem, 3.4vw, 2rem)/1.15 Georgia, serif; overflow-wrap: anywhere; }
+.eyebrow, dt, .subhead {
+  font: 600 .77rem/1.5 ui-monospace, "SFMono-Regular", monospace; letter-spacing: .025em;
+}
+.eyebrow { text-transform: uppercase; color: var(--ok); }
+.lead { max-width: 63ch; line-height: 1.65; color: var(--muted); }
+.action { font-weight: 650; font-size: .9rem; }
+.control-evidence { margin-top: .8rem; }
+.control-evidence h3 { font-size: .9rem; margin: .75rem 0 .15rem; }
+.control-evidence pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; }
+nav { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin-top: 1.5rem; }
+a { color: var(--ok); text-underline-offset: .2em; overflow-wrap: anywhere; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #876100; outline-offset: .15rem; }
+article { border: 1px solid var(--line); border-top: 3px solid var(--ink);
+          padding: clamp(1.15rem, 3vw, 2.3rem); margin-top: 1.65rem; background: var(--surface); }
+.casehead { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem 1.5rem; flex-wrap: wrap; }
+.badge { display: inline-block; font-size: .86rem; font-weight: 700; padding: .25rem .65rem;
+         color: var(--ink); background: #e2e8de; border-radius: .2rem; }
+.badge.pass { color: var(--ok); background: #dcebdd; }
+.badge.fail { color: var(--bad); background: #f3e2d7; }
+.badge.error, .badge.invalid { color: var(--warn); background: #f2ebd2; }
+.prompt { line-height: 1.55; margin: .65rem 0 1.2rem; max-width: 80ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+dl div { border-top: 1px solid var(--line); padding-top: .55rem; min-width: 0; }
+dt { color: var(--muted); } dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.note { line-height: 1.55; margin: 1rem 0 0; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+details { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .65rem; }
+summary { cursor: pointer; color: var(--ink); padding: .65rem 0; font-weight: 600; }
+.meta { margin-top: .55rem; } code, pre { font: .84rem/1.55 ui-monospace, "SFMono-Regular", monospace; }
+pre { max-width: 100%; margin: .65rem 0 0; padding: .9rem; background: #182729; color: #ebf0e5; overflow: auto; }
+footer { color: var(--muted); max-width: 82ch; margin-top: 2rem; line-height: 1.55; }
+@media (max-width: 620px) {
+  main { width: calc(100% - 28px); } dl { grid-template-columns: 1fr; gap: .55rem; }
+  header { margin-bottom: 1.5rem; } .casehead { align-items: flex-start; } pre { max-height: 55vh; }
+}
+@media print { main { width: 100%; } nav { display: none; } article { break-inside: avoid; } }
+</style></head><body>
+<main><header><strong>Repo Replay</strong><a class="action" href="https://github.com/LxYuan0420/nlp/tree/main/experiments/repo-replay">Run on your repo</a></header>
+<section aria-labelledby="outcome"><p class="eyebrow">Experiment results</p><h1 id="outcome">0 of 1 case passed.</h1>
+<p class="lead">Use a fixed issue from your project to see how Codex handles the same task.
+In a live replay, Codex receives the issue description and the selected files as they stood before the fix.
+The runner applies its edits and checks the behavior with a test held out of the prompt.</p></section>
+<nav aria-label="Jump to a case"><a href="#case-1">Timestamp precision</a></nav>
+<article id="case-1">
+  <p class="eyebrow">Handwritten partial fix · demonstration</p>
+  <div class="casehead"><h2>Timestamp precision</h2>
+    <span class="badge fail">Failed</span></div>
+  <p class="prompt">An event collector reads timezone-free ISO timestamps with boltons.timeutils.isoparse. Events written with millisecond precision appear much closer together than their recorded timestamps, and nanosecond timestamps can fail to import. Make the parser preserve the instant to Python datetime&#x27;s microsecond precision. Preserve ordinary date and whole-second inputs.</p>
+  <dl><div><dt>Pre-fix control</dt><dd>Check fails</dd></div><div><dt>Historical fix control</dt><dd>Check passes</dd></div><div><dt>Agent time</dt><dd>Timing unavailable</dd></div></dl><p class="note">2024-02-29T16:20:08.4: expected 2024-02-29T16:20:08.400000, got 2024-02-29T16:20:08.000004</p>
+  <details><summary>Inspect candidate patch</summary><pre tabindex="0"><code>diff --git a/boltons/timeutils.py b/boltons/timeutils.py
+index 82f201e..404e5af 100644
+--- a/boltons/timeutils.py
++++ b/boltons/timeutils.py
+@@ -117,7 +117,10 @@ def isoparse(iso_str):
+     .. _dateutil: https://pypi.python.org/pypi/python-dateutil
+ 
+     &quot;&quot;&quot;
+-    dt_args = [int(p) for p in _NONDIGIT_RE.split(iso_str)]
++    parts = _NONDIGIT_RE.split(iso_str)
++    dt_args = [int(p) for p in parts]
++    if len(parts) == 7 and len(parts[6]) == 3:
++        dt_args[6] *= 1000
+     return datetime(*dt_args)
+ 
+ 
+</code></pre></details><details><summary>Inspect control outputs</summary><div class="control-evidence"><h3>Pre-fix output</h3><pre tabindex="0">2024-02-29T16:20:08.4: expected 2024-02-29T16:20:08.400000, got 2024-02-29T16:20:08.000004</pre><h3>Historical fix output</h3><pre tabindex="0">Event timestamps preserve microsecond precision across all input precisions.</pre></div></details>
+  <details><summary>Repository and revisions</summary><dl class="meta"><div><dt>Repository</dt><dd>https://github.com/mahmoud/boltons.git</dd></div><div><dt>Pre-fix commit</dt><dd>eb659013fbe4f355561fbead2116868366ba6e26</dd></div><div><dt>Historical fix commit</dt><dd>1f37cce42f8d3146342ccbd45492d3b3d9c52698</dd></div></dl></details>
+</article>
+<footer>These results cover the selected cases and recorded attempts. Estimating team-wide performance or time savings
+requires a representative task sample and a measured human baseline.</footer></main></body></html>

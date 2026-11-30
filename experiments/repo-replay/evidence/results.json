@@ -1,0 +1,56 @@
+[
+  {
+    "id": "log-retention",
+    "repo": "https://github.com/mahmoud/boltons.git",
+    "base": "fe1ce8bcc4df6f76cba8fbcd1559fa774c34b334",
+    "reference": "1c2db4664d24cea0f3f466772c730a5f78919b36",
+    "prompt": "An application calls boltons.fileutils.rotate_file after each upload. With keep=1 the latest backup disappears. With larger limits the archive does not keep the full requested number of generations. Correct retention for both filenames with extensions and filenames without extensions. Preserve the existing calling convention and backup naming.",
+    "test": "check.py",
+    "paths": [
+      "boltons/fileutils.py"
+    ],
+    "agent": "Codex CLI 0.170.0 (gpt-6.2-sol)",
+    "status": "pass",
+    "detail": "Rotated archives retain the requested generations and their contents.",
+    "patch": "diff --git a/boltons/fileutils.py b/boltons/fileutils.py\nindex f05d0b8..2bbfaa5 100644\n--- a/boltons/fileutils.py\n+++ b/boltons/fileutils.py\n@@ -718,13 +718,13 @@ def rotate_file(filename, *, keep: int = 5):\n         else:\n             kept_names.append(f'{fn_root}.{i}')\n \n+    if os.path.exists(kept_names[-1]):\n+        os.remove(kept_names[-1])\n+\n     fns = [filename] + kept_names\n     for orig_name, kept_name in reversed(list(zip(fns, fns[1:]))):\n         if not os.path.exists(orig_name):\n             continue\n         os.rename(orig_name, kept_name)\n \n-    if os.path.exists(kept_names[-1]):\n-        os.remove(kept_names[-1])\n-\n     return\n",
+    "seconds": 10.31,
+    "controls": {
+      "base": "fail",
+      "reference": "pass"
+    },
+    "check_sha256": "f697937f60ec64a1e9e2057de28026fe22ecb8e1c62f3070166510c93672b970",
+    "judge_image": "python@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "host_python": "3.14.7",
+    "control_details": {
+      "base": "dispatch.log (keep=3), batch 2: expected {'dispatch.1.log': 'completed batch 2', 'dispatch.2.log': 'completed batch 1', 'dispatch.3.log': 'completed batch 0'}, got {'dispatch.1.log': 'completed batch 2', 'dispatch.2.log': 'completed batch 1'}",
+      "reference": "Rotated archives retain the requested generations and their contents."
+    }
+  },
+  {
+    "id": "timestamp-precision",
+    "repo": "https://github.com/mahmoud/boltons.git",
+    "base": "eb659013fbe4f355561fbead2116868366ba6e26",
+    "reference": "1f37cce42f8d3146342ccbd45492d3b3d9c52698",
+    "prompt": "An event collector reads timezone-free ISO timestamps with boltons.timeutils.isoparse. Events written with millisecond precision appear much closer together than their recorded timestamps, and nanosecond timestamps can fail to import. Make the parser preserve the instant to Python datetime's microsecond precision. Preserve ordinary date and whole-second inputs.",
+    "test": "check.py",
+    "paths": [
+      "boltons/timeutils.py"
+    ],
+    "agent": "Codex CLI 0.170.0 (gpt-6.2-sol)",
+    "status": "pass",
+    "detail": "Event timestamps preserve microsecond precision across all input precisions.",
+    "patch": "diff --git a/boltons/timeutils.py b/boltons/timeutils.py\nindex 82f201e..09529b0 100644\n--- a/boltons/timeutils.py\n+++ b/boltons/timeutils.py\n@@ -96,7 +96,13 @@ _NONDIGIT_RE = re.compile(r'\\D')\n \n def isoparse(iso_str):\n     \"\"\"Parses the limited subset of `ISO8601-formatted time`_ strings as\n-    returned by :meth:`datetime.datetime.isoformat`.\n+    returned by :meth:`datetime.datetime.isoformat`. Fractional seconds\n+    are truncated to microsecond precision when they have more than six digits.\n+\n+    >>> isoparse('1970-01-01T00:00:00.001').microsecond\n+    1000\n+    >>> isoparse('1970-01-01T00:00:00.123456789').microsecond\n+    123456\n \n     >>> epoch_dt = datetime.fromtimestamp(0, timezone.utc).replace(tzinfo=None)\n     >>> iso_str = epoch_dt.isoformat()\n@@ -117,8 +123,13 @@ def isoparse(iso_str):\n     .. _dateutil: https://pypi.python.org/pypi/python-dateutil\n \n     \"\"\"\n-    dt_args = [int(p) for p in _NONDIGIT_RE.split(iso_str)]\n-    return datetime(*dt_args)\n+    parts = _NONDIGIT_RE.split(iso_str)\n+    if len(parts) == 7 and parts[-1]:\n+        fraction = parts[-1]\n+        separator = iso_str[-len(fraction) - 1]\n+        if separator in '.,':\n+            parts[-1] = fraction[:6].ljust(6, '0')\n+    return datetime(*(int(part) for part in parts))\n \n \n _BOUNDS = [(0, timedelta(seconds=1), 'second'),\n",
+    "seconds": 13.29,
+    "controls": {
+      "base": "fail",
+      "reference": "pass"
+    },
+    "check_sha256": "a64f3e8212b9b4333e156981072be248395d79032108edc9f58cef9b365783e3",
+    "judge_image": "python@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "host_python": "3.14.7",
+    "control_details": {
+      "base": "2024-02-29T16:20:08.4: expected 2024-02-29T16:20:08.400000, got 2024-02-29T16:20:08.000004",
+      "reference": "Event timestamps preserve microsecond precision across all input precisions."
+    }
+  }
+]

@@ -1,0 +1,16 @@
+diff --git a/boltons/timeutils.py b/boltons/timeutils.py
+index 82f201e..404e5af 100644
+--- a/boltons/timeutils.py
++++ b/boltons/timeutils.py
+@@ -117,7 +117,10 @@ def isoparse(iso_str):
+     .. _dateutil: https://pypi.python.org/pypi/python-dateutil
+ 
+     """
+-    dt_args = [int(p) for p in _NONDIGIT_RE.split(iso_str)]
++    parts = _NONDIGIT_RE.split(iso_str)
++    dt_args = [int(p) for p in parts]
++    if len(parts) == 7 and len(parts[6]) == 3:
++        dt_args[6] *= 1000
+     return datetime(*dt_args)
+ 
+ 

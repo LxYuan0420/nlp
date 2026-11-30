@@ -2,6 +2,7 @@
 
 #### [Experiments]
 
+- [Repo Replay](experiments/repo-replay) — evaluate Codex on fixed issues from Git history, inspect its patches and rerun the behavioral checks. [View the recorded pilot](https://huggingface.co/spaces/lxyuan/repo-replay).
 - [SVG Motion Lab](experiments/svg-motion-lab) — teach a small model to animate an SVG from a text instruction. [Watch the before-and-after demo](https://huggingface.co/spaces/lxyuan/svg-motion-lab) · [Model](https://huggingface.co/lxyuan/SVG-Motion-Qwen3.5-0.8B-LoRA) · [Dataset](https://huggingface.co/datasets/lxyuan/svg-motion-lab).
 
 
