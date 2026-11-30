@@ -2,7 +2,7 @@
 
 Evaluate Codex on a bug your engineering team has already fixed. Give it the original problem and selected source files. Inspect its patch and check whether it restores the behavior that mattered to the user.
 
-[Open the public run](https://huggingface.co/spaces/lxyuan/repo-replay) · [Inspect the recorded evidence](evidence/) · [Try a deliberately incomplete fix](fixtures/partial/)
+[Inspect the recorded evidence](evidence/) · [Try a deliberately incomplete fix](fixtures/partial/)
 
 The included cases come from two real fixes in [boltons](https://github.com/mahmoud/boltons). One fixes broken log retention. The other fixes fractional-second parsing. Each case pins the original and fixed commits. Its independently written behavioral test must fail on the original and pass on the upstream fix before a model attempt can count.
 
